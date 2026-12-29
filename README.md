@@ -10,6 +10,8 @@ I began with a four-input perceptron, then progressively explored convolution, a
 
 The current release, **V12**, takes a handwritten digit drawn on a PC and calculates the prediction in SystemVerilog RTL on a Cyclone V FPGA. Python prepares the input; the FPGA performs inference.
 
+**Engineering highlights:** physical digit recognition, two-lane FC equivalence with a 50% reduction in reported MAC cycles compared with the serial reference, and full golden-model regression of the consolidated RTL.
+
 ## Hardware demonstration
 
 | Metric | Current V12 |
@@ -32,7 +34,15 @@ V12 DIGIT PREDICTION: 8
 V12 PC -> JTAG -> FPGA INFERENCE COMPLETE
 ```
 
-The ten outputs are signed 48-bit raw class scores, not calibrated probabilities. The example demonstrates the operating hardware path; it is not a measure of generalization accuracy.
+Selected observed handwritten-digit predictions from the previous physical V12 demonstration:
+
+| Drawn digit | FPGA prediction | Winning raw class score |
+|---:|---:|---:|
+| 3 | 3 | 95,591 |
+| 7 | 7 | 118,573 |
+| 8 | 8 | 45,241 |
+
+The ten outputs are signed 48-bit raw class scores, not calibrated probabilities. These selected examples demonstrate the operating hardware path; they are not a representative accuracy test.
 
 ## Architecture
 
@@ -62,6 +72,48 @@ The V12 forward datapath processes an image using four convolution kernels, each
 The included Stage21 checkpoint (Seed 0, joint training, Epoch 3) is loaded through JTAG before inference. The loader reads back and compares every parameter, not just a sample.
 
 The design also includes backward and weight-update logic. Training and inference were tested on hardware in earlier project revisions, while V12's frozen and joint training paths were checked against golden reference vectors in ModelSim. The current interactive V12 demo loads the trained checkpoint; it does not train on the drawn digit.
+
+## Performance & resource utilization
+
+### Fully connected architecture trade-off
+
+![ModelSim comparison of reported FC MAC processing cycles: serial 6760, final two-lane 3380, exploratory ten-lane 676](docs/fc_performance.png)
+
+| FC configuration | Reported MAC processing cycles | Reduction vs serial | Verification |
+|---|---:|---:|---|
+| Serial reference (1 lane) | 6,760 | Baseline | Reference datapath |
+| **Parallel (2 lanes)** | **3,380** | **50%** | V12 final-layout regression, PASS |
+| Parallel (10 lanes) | 676 | 90% | Exploratory RTL equivalence, PASS |
+
+The final two-lane regression matched the serial reference on three test frames (predictions 3, 7 and 9). The ten-lane result is an exploratory simulation, not a claim that the final hardware uses ten lanes. The FC computation still contains 6,760 MAC operations; concurrent processing reduces the reported MAC-cycle count. This demonstrates a component-level parallelism trade-off, not a 2× or 10× speedup of the complete CNN or a hardware throughput measurement.
+
+### Previous successful Quartus build
+
+| Resource / timing metric | Previously reported V12 result |
+|---|---:|
+| ALMs | 26,870 |
+| Registers | 34,280 |
+| M10K blocks | 16 |
+| DSP blocks | 10 |
+| LAB occupancy | 3,960 / 4,191 (approximately 94.5%) |
+| Setup slack at 100 °C | +1.848 ns |
+| Setup slack at −40 °C | +1.797 ns |
+
+Positive setup slack was reported at both analyzed temperature corners. LAB occupancy highlights the resource pressure that motivates architectural optimization. These figures are from the recorded summary of the successful physical V12 build **before the RTL-directory refactor**; the original fit/STA reports should be checked against these values before a public release. They are not fresh synthesis results from the reorganized source. Power and Fmax have not been established by this table.
+
+### Training-path timing in simulation
+
+The 20-train / 10-validation synthetic regression (one epoch) also recorded the following command cycle counts:
+
+| Training case | Reported cycles |
+|---|---:|
+| No weight update | 25,117 |
+| Frozen mode, FC weight update | 38,651 |
+| Joint mode, FC + convolution update | 115,095 |
+
+These measurements are simulated training-command cycle counts for the reported fixture, not end-to-end interactive inference latency.
+
+See [performance evidence and measurement scope](results/v12_performance_summary.md) for the source log excerpts and a clear separation of simulation counters, prior Quartus results and unmeasured metrics.
 
 ## The development journey
 
@@ -188,9 +240,9 @@ Repeat the drawing/export and inference steps for another digit. Reload the chec
 
 ## What's next?
 
-- **Performance:** measure core latency in cycles, throughput, Fmax and end-to-end JTAG transfer overhead separately.
-- **Architecture:** compare the serial and parallel FC implementations using identical inputs, numeric formats and timing constraints.
-- **PPA:** evaluate ALM, DSP and block-memory utilization; investigate power estimates and area/performance trade-offs.
+- **Performance:** extend the existing FC component benchmark to full inference; measure core latency, sustained throughput, Fmax and end-to-end JTAG transfer overhead separately.
+- **Architecture:** extend the verified serial/parallel FC equivalence and cycle-count comparison with a controlled resource and timing sweep using identical inputs, numeric formats and constraints.
+- **PPA:** build on the previous Quartus resource measurements, revalidate the reorganized V12 build, and evaluate power estimates and area/performance trade-offs.
 - **Accuracy and robustness:** expand held-out MNIST evaluation and improve the training / quantization strategy.
 - **System integration:** improve the host-to-FPGA interface and automate the demo workflow.
 
