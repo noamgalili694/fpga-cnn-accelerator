@@ -1,0 +1,31 @@
+# Quartus generated files
+db/
+incremental_db/
+output_files/
+quartus/jtag_cnn_v11_stage17/
+*.sof
+*.pof
+*.qws
+*.rpt
+
+# ModelSim generated files
+work/
+transcript
+*.wlf
+modelsim.ini
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+mnist.npz
+
+# Demo generated files
+pc_digit_demo/output/
+
+# Temporary files
+*.bak
+*.tmp
+*.log
+.env

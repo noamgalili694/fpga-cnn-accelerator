@@ -1,0 +1,787 @@
+{
+  "config": {
+    "train": 20,
+    "validation": 10,
+    "epochs": 1,
+    "checkpoint_every": 5,
+    "label_order": "cyclic",
+    "epoch_orders": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    ],
+    "input": "x//4 signed int8",
+    "feature_format": "SIGNED 24-bit pooled features",
+    "learning_rule": "Stage6 sign-step \u00b11, hinge margin=4",
+    "frozen_csr": 0,
+    "joint_csr": 1,
+    "smoke": true
+  },
+  "dataset": {
+    "source": "real_Keras_MNIST",
+    "train_partition": "x_train",
+    "validation_partition": "x_train",
+    "test_partition_used": false,
+    "train_indices": [
+      1,
+      3,
+      5,
+      7,
+      2,
+      0,
+      13,
+      15,
+      17,
+      4,
+      21,
+      6,
+      16,
+      10,
+      9,
+      11,
+      18,
+      29,
+      31,
+      19
+    ],
+    "validation_indices": [
+      34,
+      8,
+      25,
+      12,
+      20,
+      35,
+      32,
+      38,
+      41,
+      22
+    ],
+    "train_validation_disjoint": true
+  },
+  "initial_digest": {
+    "fc": "d88a66d5fb6c477bf667f7bc01cd900bce00059071625a63213e66962c7b32a7",
+    "bias": "a521f400f04aa3ee886a2e877c08695a0f1f15f7d13c71de0988236fdc9169b0",
+    "conv": "cc965a711b1a03cbd326f1e1e2a6ca444e3ad1a5007cf9d6b770586146e90974"
+  },
+  "arms": {
+    "frozen": {
+      "results": [
+        {
+          "epoch": 0,
+          "correct": 1,
+          "total": 10,
+          "accuracy_pct": 10.0,
+          "predictions": [
+            9,
+            3,
+            9,
+            9,
+            8,
+            9,
+            9,
+            4,
+            9,
+            9
+          ],
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            7
+          ],
+          "confusion": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "unique_features": 10,
+          "zero_features": 0,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        },
+        {
+          "epoch": 1,
+          "correct": 2,
+          "total": 10,
+          "accuracy_pct": 20.0,
+          "predictions": [
+            5,
+            0,
+            5,
+            5,
+            7,
+            5,
+            7,
+            9,
+            9,
+            9
+          ],
+          "histogram": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            2,
+            0,
+            3
+          ],
+          "confusion": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "unique_features": 10,
+          "zero_features": 0,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        }
+      ],
+      "checkpoints": [
+        {
+          "global_step": 4,
+          "updates_so_far": 5,
+          "conv_changed": 0,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        },
+        {
+          "global_step": 9,
+          "updates_so_far": 10,
+          "conv_changed": 0,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        },
+        {
+          "global_step": 14,
+          "updates_so_far": 14,
+          "conv_changed": 0,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        },
+        {
+          "global_step": 19,
+          "updates_so_far": 18,
+          "conv_changed": 0,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        }
+      ],
+      "updates_total": 18,
+      "final_conv_changed": 0,
+      "best_validation_epoch": 1,
+      "best_validation_correct": 2
+    },
+    "joint": {
+      "results": [
+        {
+          "epoch": 0,
+          "correct": 1,
+          "total": 10,
+          "accuracy_pct": 10.0,
+          "predictions": [
+            9,
+            3,
+            9,
+            9,
+            8,
+            9,
+            9,
+            4,
+            9,
+            9
+          ],
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            7
+          ],
+          "confusion": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "unique_features": 10,
+          "zero_features": 0,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        },
+        {
+          "epoch": 1,
+          "correct": 4,
+          "total": 10,
+          "accuracy_pct": 40.0,
+          "predictions": [
+            9,
+            7,
+            9,
+            3,
+            7,
+            5,
+            7,
+            7,
+            9,
+            9
+          ],
+          "histogram": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            4,
+            0,
+            4
+          ],
+          "confusion": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "unique_features": 10,
+          "zero_features": 0,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        }
+      ],
+      "checkpoints": [
+        {
+          "global_step": 4,
+          "updates_so_far": 5,
+          "conv_changed": 36,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        },
+        {
+          "global_step": 9,
+          "updates_so_far": 10,
+          "conv_changed": 18,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        },
+        {
+          "global_step": 14,
+          "updates_so_far": 14,
+          "conv_changed": 17,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        },
+        {
+          "global_step": 19,
+          "updates_so_far": 19,
+          "conv_changed": 36,
+          "fc_endpoints": 0,
+          "conv_endpoints": 0
+        }
+      ],
+      "updates_total": 19,
+      "final_conv_changed": 36,
+      "best_validation_epoch": 1,
+      "best_validation_correct": 4
+    }
+  }
+}
