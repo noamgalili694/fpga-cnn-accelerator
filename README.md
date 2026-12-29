@@ -47,9 +47,7 @@ V12 inference has been demonstrated on a physical DE10-Nano board using a traine
 
 ## Repository Structure
 
-- rtl/ - Current V12 RTL
-- reference_v10/ - Reused forward-path modules
-- reference_v10_backward/ - Reused backward-path modules
+- rtl/ - Complete V12 RTL: forward, backward, memory and classifier modules
 - tb/ - Verification testbenches
 - sim/ - Simulation scripts
 - quartus/ - FPGA project and constraints
@@ -78,3 +76,4 @@ The project is an experimental engineering platform, not a production-grade digi
 ## Author
 
 Noam Galili - RTL Design Engineer
+

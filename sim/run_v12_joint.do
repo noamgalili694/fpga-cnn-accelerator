@@ -3,20 +3,20 @@ vlib work
 vmap work work
 vlog -sv +define+V10_EXPERIMENTAL_LEAKY \
   tb/v12_altsyncram_model.sv \
-  reference_v10/cnn_activation_pool_stream.sv \
-  reference_v10/cnn_maxpool2x2_stream.sv \
-  reference_v10/cnn_relu_stream.sv \
-  reference_v10/cnn_v6_parallel_forward.sv \
-  reference_v10/cnn_window_generator_param.sv \
-  reference_v10/conv_controller.sv \
-  reference_v10/conv_engine.sv \
-  reference_v10/mac_unit.sv \
-  reference_v10/weight_bank.sv \
-  reference_v10_backward/cnn_backward_gradient_v4.sv \
-  reference_v10_backward/cnn_backward_v4.sv \
-  reference_v10_backward/cnn_gradient_engine_v4.sv \
-  reference_v10_backward/maxpool_backward.sv \
-  reference_v10_backward/relu_backward.sv \
+  rtl/cnn_activation_pool_stream.sv \
+  rtl/cnn_maxpool2x2_stream.sv \
+  rtl/cnn_relu_stream.sv \
+  rtl/cnn_v6_parallel_forward.sv \
+  rtl/cnn_window_generator_param.sv \
+  rtl/conv_controller.sv \
+  rtl/conv_engine.sv \
+  rtl/mac_unit.sv \
+  rtl/weight_bank.sv \
+  rtl/cnn_backward_gradient_v4.sv \
+  rtl/cnn_backward_v4.sv \
+  rtl/cnn_gradient_engine_v4.sv \
+  rtl/maxpool_backward.sv \
+  rtl/relu_backward.sv \
   rtl/cnn_v11_conv_backward_serial.sv \
   rtl/cnn_v11_fc_backward_serial.sv \
   rtl/cnn_v11_fc_serial.sv \

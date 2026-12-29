@@ -19,21 +19,21 @@ set_location_assignment PIN_V16 -to LED[2]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[2]
 set_location_assignment PIN_V15 -to LED[3]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[3]
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/cnn_activation_pool_stream.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/cnn_maxpool2x2_stream.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/cnn_relu_stream.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/cnn_v6_parallel_forward.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_activation_pool_stream.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_maxpool2x2_stream.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_relu_stream.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_v6_parallel_forward.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_v11_feature_bram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/cnn_window_generator_param.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/conv_controller.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/conv_engine.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/mac_unit.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10/weight_bank.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10_backward/cnn_backward_gradient_v4.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10_backward/cnn_backward_v4.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10_backward/cnn_gradient_engine_v4.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10_backward/maxpool_backward.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../reference_v10_backward/relu_backward.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_window_generator_param.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/conv_controller.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/conv_engine.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mac_unit.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/weight_bank.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_backward_gradient_v4.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_backward_v4.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_gradient_engine_v4.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/maxpool_backward.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/relu_backward.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_v11_conv_backward_serial.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_v11_fc_backward_serial.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/cnn_v11_fc_serial.sv
