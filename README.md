@@ -1,79 +1,203 @@
-# FPGA CNN Accelerator
+# From One Neuron to an FPGA CNN Accelerator
 
-A self-directed RTL engineering project, progressing from a single artificial neuron to a CNN accelerator running on a physical DE10-Nano FPGA.
+**A self-directed RTL engineering project — from neural-network fundamentals to handwritten-digit recognition on a physical DE10-Nano FPGA.**
 
-## Overview
+`SystemVerilog` · `Cyclone V` · `Quartus Prime` · `ModelSim` · `Avalon-MM` · `JTAG`
 
-The current V12 implementation performs handwritten digit recognition using a SystemVerilog hardware datapath.
+I started this project with a question: **How does a neural network learn, and what does it take to implement one in hardware?**
+
+I began with a four-input perceptron, then progressively explored convolution, activation, pooling, classification, backpropagation, and FPGA integration. Along the way, I used AI-assisted development as a learning and debugging tool, while validating behavior against Python golden models, running simulations, examining compilation results, and testing on real hardware.
+
+The current release, **V12**, takes a handwritten digit drawn on a PC and calculates the prediction in SystemVerilog RTL on a Cyclone V FPGA. Python prepares the input; the FPGA performs inference.
+
+## Hardware demonstration
+
+| Metric | Current V12 |
+|---|---|
+| FPGA platform | Terasic DE10-Nano (Cyclone V, 5CSEBA6U23I7) |
+| Input | 28 × 28 grayscale pixels |
+| Convolution | Four 3 × 3 kernels |
+| Classifier | 676 features → 10 output classes |
+| Model parameters | **6,806** |
+| Host interface | USB-Blaster / JTAG, Avalon-MM |
+| Demonstrated operation | Handwritten-digit inference on physical hardware |
+
+Example result from a previous physical V12 run:
+
+```text
+V12 DIGIT PREDICTION: 8
+...
+  class 8 = 45241
+...
+V12 PC -> JTAG -> FPGA INFERENCE COMPLETE
+```
+
+The ten outputs are signed 48-bit raw class scores, not calibrated probabilities. The example demonstrates the operating hardware path; it is not a measure of generalization accuracy.
 
 ## Architecture
 
-- 28x28 grayscale input
-- Four 3x3 convolution kernels
-- Leaky ReLU activation
-- 2x2 max pooling
-- Fully connected classifier
-- Ten output classes
-- 6,806 model parameters
-- JTAG and Avalon-MM interface
+![V12 hardware inference architecture: host and trained checkpoint, JTAG and Avalon-MM, convolution, Leaky ReLU and max-pooling, fully connected classifier, and argmax](docs/v12_architecture.png)
 
-## Hardware Demonstration
+The V12 forward datapath processes an image using four convolution kernels, each with a 3 × 3 window. After activation and 2 × 2 max-pooling, the feature maps are flattened into 676 inputs for the parallel fully connected classifier. Argmax selects the highest-scoring class.
 
-Handwritten digits are drawn on a PC, converted to input vectors, and transferred over JTAG to the FPGA.
+| Stage | Tensor or output |
+|---|---|
+| Input | 28 × 28 × 1 |
+| Valid convolution | 26 × 26 × 4 |
+| Leaky ReLU | 26 × 26 × 4 |
+| MaxPool, 2 × 2 | 13 × 13 × 4 |
+| Flatten | 676 features |
+| Fully connected | 10 scores |
+| Argmax | Digit 0–9 |
 
-The classification is computed by the FPGA itself, not by Python.
+### Parameter storage
 
-V12 inference has been demonstrated on a physical DE10-Nano board using a trained checkpoint. Earlier project revisions also explored on-chip backpropagation and weight updates.
+| Parameter type | Count | Representation |
+|---|---:|---|
+| Convolution weights | 36 | Signed INT8 |
+| Fully connected weights | 6,760 | Signed INT8 |
+| Fully connected biases | 10 | Signed INT32 |
+| **Total** | **6,806** | |
 
-## Development Journey
+The included Stage21 checkpoint (Seed 0, joint training, Epoch 3) is loaded through JTAG before inference. The loader reads back and compares every parameter, not just a sample.
 
-1. Single-neuron implementation and verification
-2. Convolution, activation and pooling
-3. FPGA bring-up with Quartus
-4. On-chip training experiments
-5. Scaling to 28x28 MNIST images
-6. V12 hardware digit recognition
+The design also includes backward and weight-update logic. Training and inference were tested on hardware in earlier project revisions, while V12's frozen and joint training paths were checked against golden reference vectors in ModelSim. The current interactive V12 demo loads the trained checkpoint; it does not train on the drawn digit.
 
-## Tools and Technologies
+## The development journey
 
-- SystemVerilog
-- Intel Quartus Prime 18.1 Lite
-- ModelSim
-- Platform Designer
-- Python
-- Avalon-MM
-- JTAG
-- DE10-Nano / Cyclone V
+![Development journey from a single four-input neuron to convolution, FPGA bring-up, training, MNIST scaling and V12 hardware inference](docs/development_journey.png)
 
-## Repository Structure
+| Milestone | What I explored and verified |
+|---|---|
+| Single neuron | Four binary inputs, weights, bias and activation. All 16 input combinations were checked in RTL against expected results. |
+| Small CNN | Convolution, ReLU and MaxPool on a 6 × 6 input; compared RTL against a Python golden model. |
+| FPGA bring-up | Learned the Quartus workflow, including synthesis, timing analysis, Platform Designer, Avalon-MM integration and JTAG debug. |
+| On-chip learning | Added backward propagation, gradients and weight updates; progressed to multi-image and multi-kernel training experiments. |
+| Scaling to MNIST | Extended the datapath to 28 × 28 and investigated numerical stability, memory inference and resource limitations. |
+| V12 | Integrated a parallel FC architecture and PC-to-FPGA digit inference, then consolidated the RTL source tree and reran regression tests. |
 
-- rtl/ - Complete V12 RTL: forward, backward, memory and classifier modules
-- tb/ - Verification testbenches
-- sim/ - Simulation scripts
-- quartus/ - FPGA project and constraints
-- custom_ip/ - Avalon-MM IP integration
-- python/ - Golden models and verification utilities
-- pc_digit_demo/ - Handwritten digit demonstration
-- weights/ - Trained checkpoint
-- vectors/ - Regression test vectors
-- results/ - Quartus resource reports
+I deliberately keep this repository focused on the latest V12 implementation rather than distributing every experimental design revision. Earlier module names are preserved where they are reused in the current design.
 
-## Current Status
+## Verification and engineering results
 
-Hardware inference is operational.
+After consolidating the RTL files, the following ModelSim regression tests passed on **2026-12-29**:
 
-The supplied demo checkpoint is Seed 0, Joint Training, Epoch 3.
-The project is an experimental engineering platform, not a production-grade digit classifier.
+| Test | Result | Evidence |
+|---|---|---|
+| Forward MaxPool equivalence | PASS | RTL equivalence testbench |
+| Parallel FC equivalence | PASS | RTL equivalence testbench |
+| Frozen training | PASS | Golden comparison; FC updates with convolution frozen |
+| Joint training | PASS | Golden comparison; convolution and FC updates |
+| Parameter readback | PASS | Full comparison of all 6,806 values at checkpoints |
 
-## Roadmap
+The frozen and joint regressions each used 20 training samples, 10 validation samples, and one epoch of **synthetic fixtures**, not MNIST accuracy tests. Frozen mode executed 18 weight updates and zero convolution backward launches; joint mode executed 19 updates and 19 convolution backward launches.
 
-- Benchmark inference latency and throughput
-- Analyze hardware resource utilization
-- Evaluate serial versus parallel architectures
-- Improve model accuracy and numerical stability
-- Explore power, performance and area trade-offs
+See [V12 RTL layout regression](results/v12_layout_regression.md) for details, and the included [Quartus resource reports](results/) for the previous hardware build.
+
+**Validation boundary:** the physical handwritten-digit inference demo was verified before the RTL-directory refactor. The refactored source passed the ModelSim tests above. A fresh Quartus build and a complete hardware rerun from a clean GitHub clone remain to be verified.
+
+## Repository structure
+
+```text
+fpga-cnn-accelerator/
+├── rtl/             # Current V12 SystemVerilog modules
+├── tb/              # Testbenches and verification references
+├── sim/             # ModelSim regression scripts
+├── custom_ip/       # Platform Designer Avalon-MM IP packaging
+├── quartus/         # Project, constraints and Qsys system
+├── python/          # Golden models and vector-generation utilities
+├── system_console/  # Tcl hardware-integration scripts
+├── pc_digit_demo/   # Drawing GUI, checkpoint loader and inference script
+├── weights/         # Included trained checkpoint
+├── vectors/         # Regression fixtures
+├── results/         # Verification and Quartus resource reports
+└── docs/            # Architecture and development diagrams
+```
+
+### Key RTL entry points
+
+| File | Role |
+|---|---|
+| [de10_nano_cnn_v11_stage17_jtag_top.sv](rtl/de10_nano_cnn_v11_stage17_jtag_top.sv) | DE10-Nano FPGA top-level |
+| [cnn_v11_mnist28_classifier_avalon.sv](rtl/cnn_v11_mnist28_classifier_avalon.sv) | Classifier and training control / Avalon interface |
+| [cnn_v11_mnist28_avalon_forward.sv](rtl/cnn_v11_mnist28_avalon_forward.sv) | Forward interface and convolution path |
+| [cnn_v12_fc_parallel.sv](rtl/cnn_v12_fc_parallel.sv) | V12 parallel FC datapath |
+| [cnn_v11_feature_bram.sv](rtl/cnn_v11_feature_bram.sv) | On-chip feature storage |
+| [cnn_v11_fc_backward_serial.sv](rtl/cnn_v11_fc_backward_serial.sv) | FC backward logic |
+| [cnn_v11_conv_backward_serial.sv](rtl/cnn_v11_conv_backward_serial.sv) | Convolution backward logic |
+| [cnn_v11_weight_update_serial.sv](rtl/cnn_v11_weight_update_serial.sv) | Weight-update logic |
+
+The matching Avalon slave wrapper in `custom_ip/` is retained with its Platform Designer component descriptor. The FPGA project preserves the original module and entity names to avoid changing the validated internal design.
+
+## Run the project
+
+### Simulation
+
+From the repository root in the ModelSim Transcript, run the following scripts one at a time:
+
+```tcl
+do sim/run_v12_pool_equiv.do
+do sim/run_v12_fc_equiv.do
+do sim/run_v12_frozen.do
+do sim/run_v12_joint.do
+```
+
+If a simulation is still loaded, run `quit -sim` before starting the next script.
+
+### FPGA bring-up workflow
+
+Tools and hardware: Quartus Prime Lite 18.1, ModelSim, Platform Designer, System Console, Python 3 with the drawing GUI's required packages, and a DE10-Nano board.
+
+1. Open `quartus/jtag_cnn_v11_stage17.qsys` in Platform Designer, ensure the custom Avalon-MM component in `custom_ip/` is discoverable, and generate the synthesis HDL/IP output.
+2. Open `quartus/cnn_v12_de10_nano.qpf`, verify the project settings and compile using Quartus.
+3. Use Quartus Programmer to configure the board with the generated SOF.
+
+This is the intended build workflow; a clean rebuild from this reorganized repository is pending. The previously verified SOF and generated Quartus databases are not included in the Git source tree.
+
+### Interactive inference (with compatible V12 hardware already programmed)
+
+In Quartus **System Console**, change directory to the repository root:
+
+```tcl
+cd {C:/path/to/fpga-cnn-accelerator}
+get_service_paths master
+unset -nocomplain V12_CKPT_STAGE17_ROOT V12_CKPT_SEED V12_CKPT_EPOCH
+source pc_digit_demo/load_stage21_checkpoint.tcl
+```
+
+Expected checkpoint-loader success message:
+
+```text
+V12 CHECKPOINT LOAD + FULL READBACK: ALL 6806 PARAMETERS MATCH (seed=0 epoch=3)
+V12 TRAINED WEIGHTS READY FOR HANDWRITTEN DIGIT INFERENCE
+```
+
+In a separate terminal, from the repository root:
+
+```powershell
+python pc_digit_demo/draw_digit.py
+```
+
+Draw a digit and export the input vector using the GUI. In **System Console**:
+
+```tcl
+source pc_digit_demo/run_on_fpga.tcl
+```
+
+Repeat the drawing/export and inference steps for another digit. Reload the checkpoint after programming the SOF or losing the initialized weight state. The repository includes only the default Seed 0 / Epoch 3 trained checkpoint.
+
+## What's next?
+
+- **Performance:** measure core latency in cycles, throughput, Fmax and end-to-end JTAG transfer overhead separately.
+- **Architecture:** compare the serial and parallel FC implementations using identical inputs, numeric formats and timing constraints.
+- **PPA:** evaluate ALM, DSP and block-memory utilization; investigate power estimates and area/performance trade-offs.
+- **Accuracy and robustness:** expand held-out MNIST evaluation and improve the training / quantization strategy.
+- **System integration:** improve the host-to-FPGA interface and automate the demo workflow.
+
+The goal is to turn a working prototype into a platform for studying AI-accelerator architecture and making measurable hardware design trade-offs.
 
 ## Author
 
-Noam Galili - RTL Design Engineer
+**Noam Galili** — RTL Design Engineer
 
+Personal engineering project focused on learning AI accelerator architecture, RTL design, FPGA implementation and hardware verification.
