@@ -73,47 +73,57 @@ The included Stage21 checkpoint (Seed 0, joint training, Epoch 3) is loaded thro
 
 The design also includes backward and weight-update logic. Training and inference were tested on hardware in earlier project revisions, while V12's frozen and joint training paths were checked against golden reference vectors in ModelSim. The current interactive V12 demo loads the trained checkpoint; it does not train on the drawn digit.
 
-## Performance & resource utilization
+## Resource utilization & performance
 
-### Fully connected architecture trade-off
+### Quartus Fitter resource utilization
 
-![ModelSim comparison of reported FC MAC processing cycles: serial 6760, final two-lane 3380, exploratory ten-lane 676](docs/fc_performance.png)
+![V12 Quartus resource utilization showing logic and placement, memory, DSP, I/O, clocking and routing resources](docs/v12_resource_utilization.png)
 
-| FC configuration | Reported MAC processing cycles | Reduction vs serial | Verification |
+The following values are taken directly from the original Quartus Fitter Resource Usage Summary for the successful V12 build on 2026-12-28, before the RTL-directory refactor. Percentages are calculated from the report's counts (Quartus displays rounded integer percentages).
+
+| Resource | Used / available | Utilization |
+|---|---:|---:|
+| ALMs needed (logic utilization) | 26,870 / 41,910 | 64.1% |
+| ALMs used in final placement | 30,935 / 41,910 | 73.8% |
+| LABs partially or completely used | 3,960 / 4,191 | **94.5%** |
+| Primary logic registers | 30,748 / 83,820 | 36.7% |
+| Secondary logic registers | 3,532 / 83,820 | 4.2% |
+| M10K blocks | 16 / 553 | 2.9% |
+| Block memory bits used | 85,430 / 5,662,720 | 1.5% |
+| Block memory implementation bits | 163,840 / 5,662,720 | 2.9% |
+| DSP blocks | 10 / 112 | 8.9% |
+| I/O pins | 6 / 314 | 1.9% |
+| Global clocks | 2 / 16 | 12.5% |
+| Fractional PLLs | 0 / 6 | 0.0% |
+| JTAG interfaces | 1 / 1 | 100.0% |
+
+The Fitter reported 34,280 dedicated logic registers, 27,723 combinational ALUTs used for logic, and 10,821 route-through ALUTs. Average total interconnect usage was 32.3%, with peak total interconnect usage of 62.5%.
+
+**Engineering takeaway:** the design requires approximately 64% of the device's ALMs, but nearly 95% of LABs are partially or completely occupied. Final placement and logic-utilization estimates are distinct metrics; LAB occupancy highlights packing and placement pressure even though DSPs and block memory retain significant headroom.
+
+See the [complete resource breakdown](results/v12_resource_utilization.md) and [original Fitter CSV export](results/cnn_v12_de10_nano-Resource%20Usage%20Summary.csv).
+
+Previously recorded timing results from the same development-phase build were positive setup slack (+1.848 ns at 100 °C and +1.797 ns at −40 °C). Timing values still need confirmation against the original STA report; the resource counts above have been checked against the original Fitter CSV. No fresh Quartus build has yet been verified after the directory refactor.
+
+### FC equivalence and processing cycles
+
+| FC configuration | Reported MAC processing cycles | Reduction vs serial | Scope |
 |---|---:|---:|---|
 | Serial reference (1 lane) | 6,760 | Baseline | Reference datapath |
-| **Parallel (2 lanes)** | **3,380** | **50%** | V12 final-layout regression, PASS |
-| Parallel (10 lanes) | 676 | 90% | Exploratory RTL equivalence, PASS |
+| **Parallel (2 lanes)** | **3,380** | **50%** | Final-layout ModelSim regression |
+| Parallel (10 lanes) | 676 | 90% | Exploratory RTL simulation |
 
-The final two-lane regression matched the serial reference on three test frames (predictions 3, 7 and 9). The ten-lane result is an exploratory simulation, not a claim that the final hardware uses ten lanes. The FC computation still contains 6,760 MAC operations; concurrent processing reduces the reported MAC-cycle count. This demonstrates a component-level parallelism trade-off, not a 2× or 10× speedup of the complete CNN or a hardware throughput measurement.
-
-### Previous successful Quartus build
-
-| Resource / timing metric | Previously reported V12 result |
-|---|---:|
-| ALMs | 26,870 |
-| Registers | 34,280 |
-| M10K blocks | 16 |
-| DSP blocks | 10 |
-| LAB occupancy | 3,960 / 4,191 (approximately 94.5%) |
-| Setup slack at 100 °C | +1.848 ns |
-| Setup slack at −40 °C | +1.797 ns |
-
-Positive setup slack was reported at both analyzed temperature corners. LAB occupancy highlights the resource pressure that motivates architectural optimization. These figures are from the recorded summary of the successful physical V12 build **before the RTL-directory refactor**; the original fit/STA reports should be checked against these values before a public release. They are not fresh synthesis results from the reorganized source. Power and Fmax have not been established by this table.
+Both parallel configurations matched the serial reference on three test frames. The ten-lane configuration is not claimed to be the deployed hardware. These are FC processing counters, not measured end-to-end CNN latency or throughput.
 
 ### Training-path timing in simulation
 
-The 20-train / 10-validation synthetic regression (one epoch) also recorded the following command cycle counts:
-
-| Training case | Reported cycles |
+| Command case | Reported cycles |
 |---|---:|
 | No weight update | 25,117 |
-| Frozen mode, FC weight update | 38,651 |
+| Frozen mode, FC update | 38,651 |
 | Joint mode, FC + convolution update | 115,095 |
 
-These measurements are simulated training-command cycle counts for the reported fixture, not end-to-end interactive inference latency.
-
-See [performance evidence and measurement scope](results/v12_performance_summary.md) for the source log excerpts and a clear separation of simulation counters, prior Quartus results and unmeasured metrics.
+These are synthetic regression results. See [performance evidence and measurement scope](results/v12_performance_summary.md) for exact log excerpts and validation boundaries.
 
 ## The development journey
 
